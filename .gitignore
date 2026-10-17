@@ -1,0 +1,53 @@
+# PUBLIC repository: allowlist. Everything is ignored unless listed below.
+# Never commit call recordings, transcripts, labels, models, credentials or outputs (callers' personal data).
+/*
+!/.gitignore
+!/README.md
+!/app.py
+!/serve.py
+!/callai/
+!/scripts/
+!/products/
+!/docs/
+!/sample/
+!/kaggle/
+!/aws/
+
+# kaggle/: notebook builders only (no datasets, notebooks with outputs, or kernel folders)
+/kaggle/*
+!/kaggle/build_*.py
+!/kaggle/push.py
+
+# aws/: scripts only (no recording lists, predictions, bundles)
+/aws/*
+!/aws/*.py
+!/aws/*.sh
+!/aws/*.ps1
+!/aws/README.md
+
+# sample/: the synthetic TTS call only
+/sample/*
+!/sample/sample_call.wav
+!/sample/sample_call_script.txt
+!/sample/sample_transcript.txt
+!/sample/sample_output.json
+
+# scripts/: no generated data next to the code
+/scripts/**/*.csv
+/scripts/**/*.jsonl
+/scripts/**/*.xlsx
+/scripts/**/*.zip
+
+# products/: real-call examples stay private
+/products/**/examples.yaml
+/products/**/playbooks_connectview_backup.yaml
+
+__pycache__/
+*.pyc
+*.log
+*.wav
+!/sample/sample_call.wav
+.env
+*.token
+access_token*
+kaggle.json

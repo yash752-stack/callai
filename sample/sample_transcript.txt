@@ -1,0 +1,10 @@
+CANDIDATE: Namaskar. Uttar Pradesh Shiksha Seva Chayan Ayog helpline mein aapka swagat hai.
+AGENT: Main aapki kya sahi error kar sakta hoon?
+CANDIDATE: Namaste sir, Poonv Riram. Main one time registration registration kar raha hoon, lekin mere mobile par OTP nahi aa raha hai.
+AGENT: Theek hai. Kya aapne jo mobile number daala hai, woh sahi hai aur abhi aapke paas shalu hai.
+CANDIDATE: Haan sir, number sahi hai. Maine teen baar ghazan bhi kiya, fir bhi OTP nahi aaya.
+AGENT: Kai baar network ki wajah se OTP der se aata hai. Aap 10 minute fakir dobara koshish kijiye aur ek hi baar ghazan dhbhaiye.
+CANDIDATE: Achha hai. Aur agar phir bhi nahi aaya toh kya cocoon?
+AGENT: toh aap kisi dusre browser mein portal khol kar try kijiye. Agar phir bhi samse rahe, toh helpline par dobara call kijiye. Hum aapki shikhaayat aage bhej dhendhpur niram.
+CANDIDATE: Theek hai sir, main 10 minute baad try karta hoon. Dhanyawad.
+AGENT: Dhanyawad. Aapka din shab ho.

@@ -1,0 +1,34 @@
+================================================================
+CALL AI (OTR) - GPU BOX COMMANDS   (copy from here, paste into PowerShell on the RDP box)
+================================================================
+One block at a time; wait for each to finish. Lines starting with # are notes.
+Connect with classroom-ai-box.rdp (it shares the laptop's C: drive as \\tsclient\C).
+
+
+STEP 1 - COPY THE BUNDLE FROM THE LAPTOP AND UNPACK  (1.7 GB; speed = your internet upload)
+
+Copy-Item "\\tsclient\C\Users\yash.chaudhary\Desktop\callai\out\rdp_otr\otr_bundle.tar" C:\
+tar -xf C:\otr_bundle.tar -C C:\
+
+
+STEP 2 - SMOKE TEST: installs everything, then 20 calls  (~15-20 min, mostly installs)
+
+powershell -ExecutionPolicy Bypass -File C:\otr\run_all.ps1 -Limit 20
+
+# Good when it ends with "FINISHED ..." and C:\otr\out_smoke\otr_results.csv has 20 rows
+# with category / sub_category filled (status ok). If it says FAILED, copy the last 20 lines
+# of C:\otr\logs\run.log (and the .err file it names) to Claude.
+
+
+STEP 3 - FULL RUN: 9,034 calls  (estimate 2.5-4 h, progress line every minute)
+
+powershell -ExecutionPolicy Bypass -File C:\otr\run_all.ps1
+
+# If it stops for any reason, run the same command again: it carries on where it stopped.
+# At the end it deletes the downloaded recordings, stops everything it started and writes
+# C:\otr\DONE.txt (the classroom-ai job waits for that).
+
+
+STEP 4 - COPY THE RESULT BACK TO THE LAPTOP
+
+Copy-Item C:\otr\out\otr_results.csv, C:\otr\out\otr_results.xlsx "\\tsclient\C\Users\yash.chaudhary\Desktop\callai\out\rdp_otr\"

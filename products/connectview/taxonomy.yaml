@@ -1,0 +1,670 @@
+# ConnectView segregation — from "Categories (1).xlsx" (sheet Taxonomy, 11 categories / 76
+# sub-categories) plus its Migration Map, whose old sub-category names are used as cues.
+# `unclassified` is the sheet's own "Unclassified / Not Classified" bucket.
+#
+# Wording revised on 2026-09-21 after an error analysis of 48 misclassified calls (out/error_analysis.md):
+# the CCTV-PERSON rule moved up to the category descriptions, headcount_declared now needs a number,
+# silent_or_blank_call only when nothing else is said, ASR spellings added as cues.
+#
+# Rules the code enforces:
+#   * a call gets exactly one issue (category) and one sub_issue (sub-category)
+#   * anything the model cannot place lands in UNRESOLVED for human review
+#   * `description` is what the model sees; `cues` are example phrases (Hinglish / ASR spellings)
+
+issues:
+- id: candidate_verification
+  name: Candidate Verification
+  description: Checking a candidate's admit card, identity or KYC documents at entry.
+  sub_issues:
+  - id: admit_card_discrepancy
+    name: Admit Card Discrepancy
+    description: Admit card has an error or does not match the candidate (name, photo, roll number, centre).
+    cues:
+    - admit card mein galti
+    - admit card error
+    - admit card match nahi
+  - id: admit_card_scanning_query
+    name: Admit Card Scanning Query
+    description: Whether / how the admit card has to be scanned.
+    cues:
+    - admit card scan karna hai kya
+    - scanning
+  - id: identity_mismatch
+    name: Identity Mismatch
+    description: ID proof does not match the candidate or the admit card.
+    cues:
+    - ID verification issue
+    - ID match nahi ho raha
+    - photo alag hai
+  - id: kyc_documents_incomplete
+    name: KYC Documents Incomplete
+    description: Candidate's KYC / documents missing or incomplete.
+    cues:
+    - KYC issue
+    - document nahi laya
+    - documents incomplete
+- id: biometric_entry
+  name: Biometric & Entry
+  description: Biometric capture at entry / exit, biometric devices and their readiness.
+  sub_issues:
+  - id: arrival_capture_confirmed
+    name: Arrival Capture Confirmed
+    description: Confirmation that entry biometric of candidates is done.
+    cues:
+    - entry biometric ho gaya
+    - biometric confirmation entry
+    - biometric done
+  - id: departure_capture_confirmed
+    name: Departure Capture Confirmed
+    description: Confirmation that exit biometric of candidates is done.
+    cues:
+    - exit biometric ho gaya
+    - exit biometric confirmation
+  - id: enrolment_missed
+    name: Enrolment Missed
+    description: A candidate's biometric was left out / missed.
+    cues:
+    - biometric reh gaya
+    - ek student ka biometric nahi hua
+    - biometric left
+  - id: face_mismatch
+    name: Face Mismatch
+    description: Face / biometric verification shows a mismatch for a candidate.
+    cues:
+    - face mismatch
+    - face match nahi ho raha
+    - biometric mismatch
+  - id: device_fault
+    name: Device Fault
+    description: A biometric device is malfunctioning or not working.
+    cues:
+    - biometric device kaam nahi kar raha
+    - device malfunction
+    - machine kharab
+  - id: device_shortage
+    name: Device Shortage
+    description: Not enough biometric devices at the centre.
+    cues:
+    - device kam hai
+    - devices insufficient
+    - aur device chahiye
+  - id: device_readiness_check
+    name: Device Readiness Check
+    description: Asking / confirming whether the biometric devices are ready and working.
+    cues:
+    - device ready hai kya
+    - biometric ready
+    - devices ready or not
+- id: staffing_frisking
+  name: Staffing & Frisking
+  description: Manpower deployment, invigilators / support staff missing, frisking arrangements, staff skill. INCLUDES
+    every call asking whether a vendor / support PERSON has reached the centre — "CCTV wala / CCTV spoc / CCTV person
+    aaya hai kya?", "kya naam hai?" — even when the answer is yes (support_staff_not_reporting).
+  sub_issues:
+  - id: deployment_shortfall
+    name: Deployment Shortfall
+    description: General manpower shortage / deployment problem at the centre.
+    cues:
+    - manpower issue
+    - staff kam hai
+    - manpower kam aaya
+  - id: headcount_below_requirement
+    name: Headcount Below Requirement
+    description: Fewer invigilators than required.
+    cues:
+    - invigilator insufficient
+    - invigilator kam hain
+    - aur invigilator chahiye
+  - id: support_staff_not_reporting
+    name: Support Staff Not Reporting
+    description: The control room checks whether vendor / support manpower (the CCTV spoc or person, technician,
+      biometric staff) has reached the centre or is present — whether he has not come, or has and the caller just
+      confirms his name. Any "CCTV wala / spoc aaya hai kya?" call belongs here, not under CCTV set-up.
+    cues:
+    - CCTV spoc hai kya
+    - CCTV person hai
+    - CCTV dekhne ke liye koi aaya kya
+    - banda nahi aaya abhi tak
+    - manpower absent
+    - CCTV person hai? kya naam hai
+    - सीसीटीवी परसेंट प्रेजेंट है
+    - सिक्सटी परसेंट प्रेजेंट है सेंटर पे (ASR for CCTV person present)
+    - सीसीटीवी परसना है
+    - CCTV spoc nahi hai
+    - Innovative se spoc aaye hain kya
+  - id: invigilator_not_reporting
+    name: Invigilator Not Reporting
+    description: Invigilator(s) did not report for duty at the centre at all. If an invigilator is missing from
+      one room / lab as seen on camera, that is exam_room_unattended.
+    cues:
+    - invigilator absent
+    - invigilator nahi aaya
+  - id: exam_room_unattended
+    name: Exam Room Unattended
+    description: No invigilator present inside an exam room / lab.
+    cues:
+    - room mein invigilator nahi hai
+    - lab khali hai
+    - invigilator not present in exam room
+  - id: technical_operator_missing
+    name: Technical Operator Missing
+    description: Technical operator / IT staff absent.
+    cues:
+    - operator absent
+    - technical wala nahi hai
+    - IT person nahi aaya
+  - id: no_female_frisker_on_duty
+    name: No Female Frisker on Duty
+    description: No female staff available for frisking female candidates.
+    cues:
+    - female frisking ke liye koi nahi
+    - lady staff nahi hai
+    - no female manpower
+  - id: frisking_in_open_area
+    name: Frisking in Open Area
+    description: Female frisking being done in the open instead of an enclosure.
+    cues:
+    - frisking khule mein ho rahi
+    - female frisking in open
+  - id: untrained_on_biometric_device
+    name: Untrained on Biometric Device
+    description: Staff unable to operate the biometric device properly.
+    cues:
+    - biometric karna nahi aa raha
+    - unable to perform biometric
+    - training nahi hai
+- id: invigilator_conduct
+  name: Invigilator Conduct
+  description: Invigilator behaviour observed on camera — phone use, not patrolling, eating, chatting.
+  sub_issues:
+  - id: phone_use_on_duty
+    name: Phone Use on Duty
+    description: Invigilator / staff seen using a mobile phone in the exam area.
+    cues:
+    - invigilator mobile use kar raha
+    - phone use kar rahe the
+    - mobile chala raha hai
+  - id: not_patrolling
+    name: Not Patrolling
+    description: Invigilators sitting, not moving around the hall.
+    cues:
+    - invigilator ghoom nahi rahe
+    - baithe hain
+    - not moving properly
+  - id: eating_in_hall
+    name: Eating in Hall
+    description: Invigilator eating inside the exam hall.
+    cues:
+    - invigilator kha raha hai
+    - eating
+  - id: chatting_on_duty
+    name: Chatting on Duty
+    description: Invigilators talking to each other on duty.
+    cues:
+    - invigilators baat kar rahe
+    - aapas mein baatein
+- id: candidate_misconduct
+  name: Candidate Misconduct
+  description: Candidate behaviour during the exam — suspicious, moving, talking, copying, prohibited items, confrontation.
+  sub_issues:
+  - id: suspicious_behaviour
+    name: Suspicious Behaviour
+    description: A candidate behaving suspiciously (general).
+    cues:
+    - candidate suspicious lag raha
+    - candidate behaviour
+    - kuch gadbad kar raha hai
+  - id: unauthorised_movement
+    name: Unauthorised Movement
+    description: Candidate moving / leaving seat without permission.
+    cues:
+    - candidate movement
+    - seat se uth ke
+    - idhar udhar ghoom raha
+  - id: talking_during_exam
+    name: Talking During Exam
+    description: Candidates talking to each other during the exam.
+    cues:
+    - candidates baat kar rahe
+    - candidate talking
+  - id: peeking_or_copying
+    name: Peeking or Copying
+    description: Candidate peeking at another's screen / copying.
+    cues:
+    - peeking
+    - dusre ki screen dekh raha
+    - nakal
+  - id: prohibited_attire_or_items
+    name: Prohibited Attire or Items
+    description: Candidate wearing unauthorised clothing or carrying a prohibited item.
+    cues:
+    - unauthorized clothing
+    - jacket pehna hai
+    - mobile andar le gaya
+    - prohibited item
+  - id: confrontation_with_staff
+    name: Confrontation with Staff
+    description: Candidate misbehaving / arguing with staff.
+    cues:
+    - candidate misbehave kar raha
+    - jhagda
+    - bahas
+- id: exam_logistics_seating
+  name: Exam Logistics & Seating
+  description: Seats, rooms, entry access, gate crowd, hall vacating, answer sheets.
+  sub_issues:
+  - id: seat_number_mismatch
+    name: Seat Number Mismatch
+    description: Seat / system numbers do not match the allotment.
+    cues:
+    - seat number match nahi
+    - seat numbers not matching
+  - id: seat_change_request
+    name: Seat Change Request
+    description: Request or issue about changing a candidate's seat / system.
+    cues:
+    - seat change
+    - dusre system pe shift
+    - seat badalni hai
+  - id: room_occupancy_update
+    name: Room Occupancy Update
+    description: Update on how many candidates / which rooms or labs are occupied.
+    cues:
+    - room occupancy
+    - kaunse room mein kitne
+    - lab mein kitne baithe
+  - id: entry_access_pending
+    name: Entry Access Pending
+    description: Candidate entry at the gate — whether entry has started, should be started, or people are waiting
+      to be let in.
+    cues:
+    - entry chalu ho gayi?
+    - entry start karo
+    - entry deni hai
+    - entry access to be given
+  - id: crowd_build_up_at_gate
+    name: Crowd Build-up at Gate
+    description: Overcrowding at the entry gate / biometric point.
+    cues:
+    - gate pe bheed
+    - overcrowding at entry
+    - bahut crowd ho raha hai
+  - id: hall_not_vacated
+    name: Hall Not Vacated
+    description: Candidates still seated after the exam ended.
+    cues:
+    - candidates still seated
+    - abhi tak baithe hain
+    - hall khali nahi hua
+  - id: sheets_distributed
+    name: Sheets Distributed
+    description: Confirmation that exam / rough sheets were distributed.
+    cues:
+    - sheet distribute ho gayi
+    - exam sheet distribution confirmation
+  - id: sheet_damaged
+    name: Sheet Damaged
+    description: Exam sheet damaged / torn.
+    cues:
+    - sheet phat gayi
+    - sheet damaged
+- id: candidate_support_enquiry
+  name: Candidate Support & Enquiry
+  description: A candidate's situation or request — late arrival, health, address, form, PwD, scribe, extra time,
+    washroom.
+  sub_issues:
+  - id: late_arrival
+    name: Late Arrival
+    description: Candidate arrived late; whether to allow entry.
+    cues:
+    - late aaya
+    - candidate late arrival
+    - gate band ho gaya tha
+  - id: health_complaint
+    name: Health Complaint
+    description: Candidate feeling unwell / medical situation.
+    cues:
+    - tabiyat kharab
+    - candidate feeling unwell
+    - behosh
+  - id: centre_address_query
+    name: Centre Address Query
+    description: Query about the centre name / address / location.
+    cues:
+    - center name enquiry
+    - centre kahan hai
+    - address
+  - id: application_form_query
+    name: Application Form Query
+    description: Query related to the application form.
+    cues:
+    - form related enquiry
+    - form mein
+  - id: pwd_assistance
+    name: PwD Assistance
+    description: PH / PwD (divyang) candidate needs assistance or arrangement — seating, scribe distance, staff
+      sitting with them, extra care. Instructions about people sitting near PH candidates are this, not invigilator_conduct.
+    cues:
+    - PH candidate
+    - divyang candidate
+    - PwD
+  - id: scribe_arrangement
+    name: Scribe Arrangement
+    description: Scribe related query or arrangement.
+    cues:
+    - scribe
+    - likhne wala
+    - scribe related query
+  - id: extra_time_request
+    name: Extra Time Request
+    description: Request for additional / compensatory time.
+    cues:
+    - extra time
+    - additional time request
+    - compensatory time
+  - id: washroom_break
+    name: Washroom Break
+    description: Washroom break enquiry / permission.
+    cues:
+    - washroom
+    - toilet jaana hai
+    - bathroom
+- id: technical_issues
+  name: Technical Issues
+  description: Workstation, login, exam software, question paper, server, network, firewall, power, jammer, VoIP
+    problems.
+  sub_issues:
+  - id: workstation_failure
+    name: Workstation Failure
+    description: Anything wrong on a candidate's PC — white screen, hang, blank, restart — regardless of how it
+      was fixed. exam_software_error only when the exam application, patch or server application is named as the
+      thing that failed.
+    cues:
+    - system issue
+    - candidate ka system band ho gaya
+    - white screen
+    - system hang
+  - id: login_failure
+    name: Login Failure
+    description: Candidate(s) unable to log in to the exam.
+    cues:
+    - login nahi ho raha
+    - candidate login issue
+    - login failure
+  - id: exam_software_error
+    name: Exam Software Error
+    description: Exam application error, patch, restart of the exam client / server application.
+    cues:
+    - exam application error
+    - patch chalao
+    - restart karna pada
+    - software error
+  - id: question_paper_error
+    name: Question Paper Error
+    description: Wrong subject / question paper shown.
+    cues:
+    - subject error
+    - galat paper
+    - question paper galat
+  - id: server_down
+    name: Server Down
+    description: Exam server down / not starting.
+    cues:
+    - server issue
+    - server down
+    - server start nahi ho raha
+  - id: network_drop
+    name: Network Drop
+    description: Internet / LAN / network problem at the centre.
+    cues:
+    - network issue
+    - net nahi chal raha
+    - internet down
+  - id: firewall_block
+    name: Firewall Block
+    description: Firewall blocking the exam application / network.
+    cues:
+    - firewall issue
+    - firewall block kar raha
+  - id: power_outage
+    name: Power Outage
+    description: Power cut / electricity / UPS problem.
+    cues:
+    - power cut
+    - light chali gayi
+    - bijli nahi hai
+    - UPS
+  - id: jammer_fault
+    name: Jammer Fault
+    description: Jammer not working / jammer issue.
+    cues:
+    - jammer issue
+    - jammer kaam nahi kar raha
+  - id: voip_not_connecting
+    name: VoIP Not Connecting
+    description: The VoIP line to the control room cannot be used at all (dead, does not ring, cannot dial out)
+      and that is what is reported. Echo, double voice or "awaaz nahi aa rahi" on the current call is NOT this.
+      Asking where the VoIP is installed or telling the centre to connect it to the landline is cctv_monitoring
+      / setup_confirmed.
+    cues:
+    - VoIP not working
+    - VoIP issue
+    - phone connect nahi ho raha
+    - VoIP se call nahi lag rahi
+    - dial nahi ho raha
+- id: cctv_monitoring
+  name: CCTV & Monitoring
+  description: 'CCTV / VoIP EQUIPMENT only: set-up installed and where, camera angle, visibility, feed down. A call
+    about the CCTV PERSON / spoc (has he come, what is his name) is staffing_frisking / support_staff_not_reporting,
+    never this category.'
+  sub_issues:
+  - id: setup_confirmed
+    name: Setup Confirmed
+    description: About the EQUIPMENT, not people — whether the CCTV / VoIP set-up is installed, working, and where
+      it is placed (server room, control room, which room). A question about whether the CCTV PERSON has come is
+      support_staff_not_reporting.
+    cues:
+    - setup ho gaya
+    - VoIP server room mein install hai ya control room mein
+    - CCTV install ho gaya
+    - setup confirmation
+  - id: camera_angle_adjustment
+    name: Camera Angle Adjustment
+    description: 'Cameras are installed but do not cover the exam: wrong angle, wrong room (showing school classes
+      instead of exam rooms), candidates out of frame. setup_confirmed is only "is it installed and where".'
+    cues:
+    - camera position theek karo
+    - proper positioning of camera
+    - angle badlo
+    - poora room nahi dikh raha
+  - id: poor_visibility
+    name: Poor Visibility
+    description: Feed is there but not clearly visible (dark, blurred, blocked).
+    cues:
+    - camera mein theek se nahi dikh raha
+    - not visible properly
+    - dhundhla
+  - id: feed_down
+    name: Feed Down
+    description: CCTV feed offline / not coming / camera malfunction.
+    cues:
+    - CCTV malfunction
+    - feed nahi aa raha
+    - camera offline
+    - CCTV nahi chal raha
+- id: sop_reporting
+  name: SOP & Reporting
+  description: Routine status reporting between centre and control room — candidate present / absent counts, exam
+    started / ended, papers, verification, upload, hardware, briefing and instruction calls. Staff-role counts (BM,
+    tech, LS, security) are control_room_call_handling / lab_count_enquiry.
+  sub_issues:
+  - id: headcount_declared
+    name: Headcount Declared
+    description: A NUMBER of present / absent CANDIDATES is asked for or reported and that number is the point of
+      the call. Requires an actual count or percentage of candidates in the transcript. Counts of BM / tech / LS
+      / invigilators / security / observers are control_room_call_handling / lab_count_enquiry. A count followed
+      by instructions is briefing_call. Do not use this as a fallback for a status call with no number.
+    cues:
+    - present count kya hai
+    - kitne present hain
+    - absent kitne
+    - total count
+  - id: exam_started
+    name: Exam Started
+    description: Confirmation that the EXAM (the paper) has started. Whether candidate ENTRY has started or should
+      be started is entry_access_pending.
+    cues:
+    - exam start ho gaya
+    - paper shuru ho gaya
+    - exam start confirmation
+  - id: exam_ended
+    name: Exam Ended
+    description: Confirmation that the exam has ended.
+    cues:
+    - exam khatam
+    - exam end confirmation
+    - over ho gaya
+    - exam complete ho gaya
+  - id: papers_submitted
+    name: Papers Submitted
+    description: Confirmation that papers / responses were submitted.
+    cues:
+    - submit ho gaya
+    - exam submission confirmation
+  - id: verification_complete
+    name: Verification Complete
+    description: Confirmation that candidate verification is done.
+    cues:
+    - verification ho gayi
+    - verification done confirmation
+  - id: data_uploaded
+    name: Data Uploaded
+    description: Confirmation that data / responses were uploaded.
+    cues:
+    - upload ho gaya
+    - data upload confirmation
+  - id: hardware_received
+    name: Hardware Received
+    description: Confirmation that hardware / material was received at the centre.
+    cues:
+    - hardware mil gaya
+    - material receive ho gaya
+    - hardware received confirmation
+  - id: hardware_dispatch_notice
+    name: Hardware Dispatch Notice
+    description: Instruction that hardware is coming / has to be received.
+    cues:
+    - hardware aayega
+    - receive kar lena
+    - hardware to be received
+  - id: briefing_call
+    name: Briefing Call
+    description: 'The control room TELLS the centre what to do or corrects how something is being done: announcements,
+      ID cards, no mobiles, frisk properly / use the torch, seat scribes properly, post the report in the group,
+      check the spoc''s ID and authorisation letter; or walks through several checks (observer arrived? BM name?
+      authority letter?) with no single problem. An instruction about frisking or a staff member''s documents is
+      this, not a staffing_frisking or candidate_verification sub-issue.'
+    cues:
+    - instruction call
+    - sab ko bol dena
+    - announce karwa dijiye
+    - observer aa gaye? BM kaun hai?
+    - frisking wale ko bolna
+    - torch use karein
+    - authorisation letter check karo
+    - group mein post karna
+- id: control_room_call_handling
+  name: Control Room & Call Handling
+  description: The call itself — language, wrong number, silent call, callback / extension, unreachable person,
+    lab count, control room crowding, staff entry.
+  sub_issues:
+  - id: language_barrier
+    name: Language Barrier
+    description: 'The two sides cannot understand each other''s LANGUAGE and that is the main thing that happens:
+      one side says they do not know Hindi / Gujarati / English and the call stalls or switches language. A hello-only
+      or voice-check call where both sides simply cannot hear well is silent_or_blank_call, not this.'
+    cues:
+    - Hindi nahi aati
+    - language barrier
+    - I don't know Hindi
+  - id: wrong_number
+    name: Wrong Number
+    description: Wrong call / wrong number.
+    cues:
+    - wrong number
+    - galat number
+    - wrong call
+  - id: silent_or_blank_call
+    name: Silent or Blank Call
+    description: 'The call has no operational content: only hello / can-you-hear-me / voice-clear checks, "this
+      is a test call", "ok / done / thank you", or a line that drops or echoes. Such a call IS silent_or_blank_call
+      even if it is long or the audio is bad — audio trouble on the current call is not a technical issue. But if
+      any sentence carries real content — an extension number to call back, "exam complete", a candidate count,
+      "I don''t know Hindi", a name being confirmed — label that content instead, however short the call. An unintelligible
+      call (garbled ASR, or a language the transcript cannot read) with no recoverable operational content also
+      goes here, not to unclassified.'
+    cues:
+    - hello hello
+    - awaaz aa rahi hai?
+    - voice clear hai meri?
+    - this is a test call
+    - ok done thank you
+    - awaaz kat kat ke aa rahi hai
+    - no content call
+  - id: callback_requested
+    name: Callback Requested
+    description: Asking the centre to call back on an extension / number.
+    cues:
+    - call back kar dijiye
+    - extension 2011 pe call karo
+    - callback request
+    - two zero one three
+    - back call karna 2014 pe
+    - bees chaudah
+    - call me on 2007
+    - I will call you on
+  - id: person_in_charge_unreachable
+    name: Person in Charge Unreachable
+    description: Cannot reach / connect to the centre in-charge, observer, BM or another person.
+    cues:
+    - unse baat karwa dijiye
+    - in-charge nahi mil rahe
+    - observer se baat karni hai
+    - phone nahi utha rahe
+  - id: lab_count_enquiry
+    name: Lab Count Enquiry
+    description: How many labs / rooms are in use; lab-wise details; staff role counts (BM, tech, LS).
+    cues:
+    - kitne lab use ho rahe
+    - no. of labs
+    - lab wise
+    - BM kitne hain
+    - tech kitne
+    - LS kitne
+    - security kitne
+    - role wise bata dijiye
+    - EF data
+  - id: control_room_overcrowded
+    name: Control Room Overcrowded
+    description: Too many people in the control room.
+    cues:
+    - control room mein bheed
+    - overcrowding in control room
+  - id: staff_entry_denied
+    name: Staff Entry Denied
+    description: Team / centre staff denied entry at the centre.
+    cues:
+    - entry nahi de rahe
+    - staff ko andar nahi aane diya
+    - entry denied
+- id: unclassified
+  name: Unclassified
+  description: Only when the call is understandable but fits nothing above. NOT for silent / hello-only calls (use
+    silent_or_blank_call).
+  sub_issues:
+  - id: not_classified
+    name: Not Classified
+    description: UNDERSTANDABLE call (if it is garbled beyond reading, use silent_or_blank_call) that matches no
+      category above; describe it in the summary. Includes the routine welfare check "centre pe koi dikkat to nahi
+      aa rahi?" answered "nahi, koi dikkat nahi" with nothing else asked or reported.
+    cues: []

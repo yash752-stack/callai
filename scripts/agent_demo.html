@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTR helpline agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f2fa; --paper: #ffffff; --ink: #1c1830; --muted: #6c6782; --line: #e1dcef;
+    --agent: #4b2fd0; --agent-soft: #ece8ff; --caller: #9a5b0f; --caller-soft: #fbf1e3;
+    --yes: #17803d; --partial: #b26b00; --no: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Hind, system-ui, sans-serif; }
+  header { background: var(--paper); border-bottom: 1px solid var(--line); }
+  .top { max-width: 1240px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 21px; margin: 0; font-weight: 700; letter-spacing: -0.2px; }
+  .models { color: var(--muted); font-size: 13.5px; flex: 1; min-width: 260px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 10px 18px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #b9a8ff; outline-offset: 2px; }
+  #callBtn { background: var(--agent); color: #fff; min-width: 140px; }
+  #callBtn.live { background: var(--no); }
+  .bar { max-width: 1240px; margin: 0 auto; padding: 0 20px 12px; display: flex; gap: 14px; align-items: center; }
+  #state { font-weight: 600; min-width: 150px; }
+  .meter { flex: 1; max-width: 260px; height: 8px; background: var(--line); border-radius: 5px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--caller); transition: width .08s; }
+  #doneBtn { background: var(--caller-soft); color: var(--caller); padding: 6px 12px; font-size: 14px; }
+  main { max-width: 1240px; margin: 18px auto; padding: 0 20px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+  #conv { padding: 18px; min-height: 60vh; max-height: 72vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .empty { color: var(--muted); margin: auto; text-align: center; max-width: 380px; }
+  .turn { max-width: 82%; padding: 10px 14px; border-radius: 14px; }
+  .turn .who { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .turn .t { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .caller { background: var(--caller-soft); align-self: flex-start; border-top-left-radius: 4px; }
+  .caller .who { color: var(--caller); }
+  .agent { background: var(--agent-soft); align-self: flex-end; border-top-right-radius: 4px; }
+  .agent .who { color: var(--agent); }
+  .agent button.play { background: none; color: var(--agent); padding: 0 0 0 6px; font-size: 13px; }
+  .typing { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); }
+  .typing input { flex: 1; font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+  .typing button { background: var(--ink); color: #fff; }
+  aside { display: flex; flex-direction: column; gap: 18px; }
+  .card { padding: 18px 20px; }
+  .card h2 { font-size: 16px; margin: 0 0 12px; }
+  .field { margin-bottom: 14px; }
+  .field .k { font-size: 13px; color: var(--muted); }
+  .field .v { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  .conf { height: 5px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .conf i { display: block; height: 100%; background: var(--agent); width: 0; transition: width .4s; }
+  .sub { font-size: 14px; color: var(--muted); }
+  #verdict .pill { display: inline-block; font-size: 22px; font-weight: 700; padding: 4px 16px; border-radius: 999px; color: #fff; }
+  .muted { color: var(--muted); font-size: 14px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } #conv { min-height: 40vh; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>OTR helpline agent</h1>
+    <div class="models" id="models">Loading…</div>
+    <button id="callBtn">Start talking</button>
+  </div>
+  <div class="bar">
+    <span id="state">Press Start talking</span>
+    <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+    <button id="doneBtn" hidden>Tap to talk</button>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <div id="conv"><p class="empty">Press <b>Start talking</b>, allow the microphone, and speak as a candidate would: in Hindi, Hinglish or English. The agent answers out loud after each pause.</p></div>
+    <form class="typing" id="typeForm">
+      <input id="typeIn" placeholder="Or type what the caller says" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+  <aside>
+    <div class="panel card">
+      <h2>Segregation, live</h2>
+      <div class="field"><div class="k">Category</div><div class="v" id="cat">–</div><div class="conf"><i id="catC"></i></div></div>
+      <div class="field"><div class="k">Sub-category</div><div class="v" id="sub">–</div><div class="conf"><i id="subC"></i></div></div>
+      <div class="field"><div class="k">KB case the answer uses</div><div class="sub" id="kb">–</div></div>
+      <div class="field"><div class="k">Caller's language</div><div class="sub" id="lang">–</div></div>
+      <p class="muted">Labels come from the closest of 7,000+ calls Gemini labelled, so they use Gemini's own categories.</p>
+    </div>
+    <div class="panel card" id="verdict">
+      <h2>Was the problem resolved?</h2>
+      <p class="muted" id="vEmpty">Shown when you press Finish.</p>
+      <div id="vBody" hidden>
+        <span class="pill" id="vPill"></span>
+        <p id="vReason"></p>
+        <p class="muted" id="vPrior"></p>
+      </div>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let sid = null, live = false, busy = false, speaking = false;
+let acks = [], ackP = null, curAudio = null, curRes = null, bargeFrames = 0;
+let ctx, src, proc, stream, chunks = [], pre = [], inSpeech = false, silentMs = 0, speechMs = 0, noise = 0.004;
+
+fetch("/api/info").then(r => r.json()).then(m => {
+  $("models").textContent = `Listening: ${m.asr}  ·  Reply: ${m.llm}  ·  Voice: ${m.voice}  ·  Labels: ${m.labels}`;
+});
+
+function setState(t) { $("state").textContent = t; }
+function addTurn(who, text, timings, audio) {
+  const conv = $("conv");
+  conv.querySelector(".empty")?.remove();
+  const d = document.createElement("div");
+  d.className = "turn " + (who === "Caller" ? "caller" : "agent");
+  const t = timings ? Object.entries(timings).map(([k, v]) => `${k} ${v}${k === "audio_s" ? " s audio" : " s"}`).join(" · ") : "";
+  d.innerHTML = `<div class="who">${who === "Caller" ? "Caller (our transcription)" : "Agent"}</div><div></div>` +
+                (t ? `<div class="t">${t}</div>` : "");
+  d.children[1].textContent = text;
+  if (audio) {
+    const b = document.createElement("button"); b.className = "play"; b.textContent = "▶ replay";
+    b.onclick = () => new Audio(audio).play(); d.children[0].appendChild(b);
+  }
+  conv.appendChild(d); conv.scrollTop = conv.scrollHeight;
+}
+function showLabels(l) {
+  if (!l) return;
+  $("cat").textContent = l.category; $("catC").style.width = (l.category_conf * 100) + "%";
+  $("sub").textContent = l.sub_category; $("subC").style.width = (l.sub_conf * 100) + "%";
+  $("kb").textContent = l.kb_case ? `${l.kb_case}: ${l.kb_case_name}` : "none matched yet (the agent will ask)";
+  $("lang").textContent = l.language || "–";
+}
+function play(url) {
+  return new Promise(res => {
+    if (!url) return res();
+    speaking = true; if (!busy) setState("Agent speaking…");
+    const a = new Audio(url); curAudio = a; curRes = res;
+    const done = () => { if (curAudio === a) { curAudio = null; curRes = null; speaking = false; } res(); };
+    a.onended = a.onerror = done; a.play().catch(done);
+  });
+}
+function stopPlayback() {           // the caller started talking over the agent: stop and listen (barge-in)
+  if (curAudio) curAudio.pause();
+  speaking = false; const r = curRes; curAudio = null; curRes = null; if (r) r();
+}
+let micErr = "";
+async function afterAgent() { if (live && !inSpeech) setState(micErr ? "No microphone (" + micErr + "): type below" : "Listening… speak now"); }
+
+async function sendTurn(body, isText) {
+  busy = true; setState(isText ? "Thinking…" : "Transcribing and thinking…");
+  try {
+    const r = await fetch(`/api/turn?sid=${sid}`, {method: "POST", body,
+      headers: {"Content-Type": isText ? "application/json" : "application/octet-stream"}});
+    const j = await r.json();
+    if (j.empty) { busy = false; return afterAgent(); }
+    const {voice, llm, kb, ...ct} = j.timings;
+    addTurn("Caller", j.caller, ct);
+    showLabels(j.labels);
+    addTurn("Agent", j.agent, {kb, reply: llm, voice}, j.audio);
+    busy = false;
+    if (ackP) { await ackP; ackP = null; }   // let the short "ji" finish, then answer
+    await play(j.audio);
+  } catch (e) { busy = false; setState("Error: " + e); }
+  afterAgent();
+}
+
+function wav16k(floats, rate) {
+  const ratio = rate / 16000, n = Math.floor(floats.length / ratio), pcm = new Int16Array(n);
+  for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, floats[Math.floor(i * ratio)])); pcm[i] = s * 32767; }
+  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, pcm.length * 2, true);
+  new Int16Array(buf, 44).set(pcm); return new Blob([buf], {type: "audio/wav"});
+}
+let manual = false, manualOff = false;
+function startUtterance(isManual) {
+  inSpeech = true; manual = isManual; chunks = [pre.slice()]; pre = []; speechMs = 0; silentMs = 0;
+  setState(isManual ? "Recording… tap Send when done" : "Hearing you…");
+  $("doneBtn").textContent = "Send"; $("doneBtn").hidden = false;
+}
+function finishUtterance() {
+  inSpeech = false; manual = false; $("doneBtn").textContent = "Tap to talk";
+  const all = chunks.flat(); chunks = []; silentMs = 0;
+  const flat = new Float32Array(all.reduce((n, c) => n + c.length, 0)); let o = 0;
+  for (const c of all) { flat.set(c, o); o += c.length; }
+  if (speechMs > 350) {
+    // a person says "ji" the moment you stop talking: it covers the time we need to understand the question
+    ackP = acks.length ? play(acks[Math.floor(Math.random() * acks.length)]) : null;
+    sendTurn(wav16k(flat, ctx.sampleRate), false);
+  }
+  speechMs = 0;
+}
+async function startMic() {
+  stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, channelCount: 1}});
+  ctx = new AudioContext(); await ctx.resume(); src = ctx.createMediaStreamSource(stream);
+  proc = ctx.createScriptProcessor(4096, 1, 1);
+  proc.onaudioprocess = e => {
+    const x = new Float32Array(e.inputBuffer.getChannelData(0)); const ms = 1000 * x.length / ctx.sampleRate;
+    let rms = 0; for (const s of x) rms += s * s; rms = Math.sqrt(rms / x.length);
+    $("lvl").style.width = Math.min(100, rms * 900) + "%";
+    if (live && speaking && !busy && !manual) {            // barge-in: loud, sustained speech over the agent
+      bargeFrames = rms > Math.max(0.04, noise * 8) ? bargeFrames + 1 : 0;
+      pre.push(x); if (pre.length > 3) pre.shift();
+      if (bargeFrames >= 3) { bargeFrames = 0; stopPlayback(); startUtterance(false); }
+      return;
+    }
+    if (!live || busy || speaking) { pre = []; return; }
+    const thr = Math.max(0.006, noise * 3);
+    if (!inSpeech) {
+      noise = 0.95 * noise + 0.05 * rms; pre.push(x); if (pre.length > 3) pre.shift();
+      if (rms > thr && !manualOff) startUtterance(false);
+    } else {
+      chunks.push([x]);
+      if (rms > thr) { speechMs += ms; silentMs = 0; } else silentMs += ms;
+      if (manual) speechMs = Math.max(speechMs, 400);
+      if (!manual && (silentMs > 600 || speechMs > 20000)) finishUtterance();
+    }
+  };
+  src.connect(proc); proc.connect(ctx.destination);
+}
+function stopMic() { try { proc.disconnect(); src.disconnect(); stream.getTracks().forEach(t => t.stop()); ctx.close(); } catch (e) {} }
+
+$("callBtn").onclick = async () => {
+  if (!live) {
+    $("conv").innerHTML = ""; $("vBody").hidden = true; $("vEmpty").hidden = false;
+    ["cat", "sub", "kb", "lang"].forEach(k => $(k).textContent = "–"); $("catC").style.width = $("subC").style.width = "0";
+    micErr = ""; try { await startMic(); } catch (e) { micErr = e.name || String(e); stream = null; }
+    const j = await (await fetch("/api/start", {method: "POST"})).json();
+    sid = j.sid; acks = j.acks || []; live = true; $("callBtn").textContent = "Finish"; $("callBtn").classList.add("live");
+    $("doneBtn").textContent = "Tap to talk"; $("doneBtn").hidden = !stream;
+    addTurn("Agent", j.agent, j.timings, j.audio); await play(j.audio); afterAgent();
+  } else {
+    live = false; stopMic(); $("callBtn").textContent = "Start talking"; $("callBtn").classList.remove("live");
+    $("doneBtn").hidden = true; setState("Judging the conversation…");
+    const j = await (await fetch(`/api/end?sid=${sid}`, {method: "POST"})).json();
+    showLabels(j.labels);
+    const v = j.verdict, col = {Yes: "var(--yes)", Partial: "var(--partial)", No: "var(--no)"}[v.resolved] || "var(--muted)";
+    $("vPill").textContent = v.resolved === "Yes" ? "Resolved" : v.resolved === "Partial" ? "Partly resolved" : v.resolved === "No" ? "Not resolved" : v.resolved;
+    $("vPill").style.background = col; $("vReason").textContent = v.reason;
+    $("vPrior").textContent = j.labels.similar_resolved != null ? `Gemini marked ${Math.round(j.labels.similar_resolved * 100)}% of similar calls resolved.` : "";
+    $("vEmpty").hidden = true; $("vBody").hidden = false;
+    setState(`Finished · ${j.turns} turns · ${j.duration_s} s`);
+  }
+};
+$("doneBtn").onclick = () => {
+  if (!live || busy || speaking) return;
+  if (inSpeech) finishUtterance(); else startUtterance(true);
+};
+$("typeForm").onsubmit = e => {
+  e.preventDefault(); const t = $("typeIn").value.trim();
+  if (!t || !sid || !live || busy) return; $("typeIn").value = "";
+  sendTurn(JSON.stringify({text: t}), true);
+};
+</script>
+</body>
+</html>

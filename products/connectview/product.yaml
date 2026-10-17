@@ -1,0 +1,20 @@
+# connectviewcallai — vendor agents handle the call, AI listens and segregates only
+name: connectview
+answer: false           # no response head
+tts: false
+taxonomy: taxonomy.yaml # from "Categories (1).xlsx": 11 categories / 76 sub-categories + Unclassified
+empty_sub_issue: silent_or_blank_call   # a recording with no usable speech goes here, not to UNRESOLVED
+context: |
+  You classify calls between an exam-monitoring control room and exam centres in India,
+  recorded by ConnectView during an exam. Either side may call. Most calls are routine, not
+  problems: the control room asks a centre for the present count, asks for a callback on an
+  extension, checks whether the CCTV / VoIP set-up is installed, or gives instructions; the
+  centre reports status or a problem.
+  Rules that matter: (1) "CCTV person / CCTV spoc / CCTV wala" is a human technician — the ASR
+  often writes it as "सीसीटीवी परसेंट", "सिक्सटी परसेंट" or "सीसीटीवी परसना"; any call asking whether
+  he has come or what his name is belongs to staffing_frisking / support_staff_not_reporting.
+  (2) headcount_declared needs a number of candidates in the transcript; no number, not headcount.
+  (3) Voice checks, "this is a test call", and hello / ok / thank-you exchanges with nothing
+  operational in them are silent_or_blank_call, however long. If real content follows the hello
+  (an extension number, a count, a name, an instruction), classify that content instead.
+classify_mode: reason

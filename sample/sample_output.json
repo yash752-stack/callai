@@ -1,0 +1,99 @@
+{
+ "device": "cpu",
+ "timings_s": {
+  "transcribe+roles": 620.2,
+  "categorise+QA": 22.4
+ },
+ "duration_s": 62.8,
+ "speech_s": 55.1,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 5.27,
+   "text": "Namaskar. Uttar Pradesh Shiksha Seva Chayan Ayog helpline mein aapka swagat hai."
+  },
+  {
+   "start": 5.45,
+   "end": 7.67,
+   "text": "Main aapki kya sahi error kar sakta hoon?"
+  },
+  {
+   "start": 8.56,
+   "end": 15.41,
+   "text": "Namaste sir, Poonv Riram. Main one time registration registration kar raha hoon, lekin mere mobile par OTP nahi aa raha hai."
+  },
+  {
+   "start": 16.27,
+   "end": 22.39,
+   "text": "Theek hai. Kya aapne jo mobile number daala hai, woh sahi hai aur abhi aapke paas shalu hai."
+  },
+  {
+   "start": 23.24,
+   "end": 28.4,
+   "text": "Haan sir, number sahi hai. Maine teen baar ghazan bhi kiya, fir bhi OTP nahi aaya."
+  },
+  {
+   "start": 28.94,
+   "end": 32.5,
+   "text": "Kai baar network ki wajah se OTP der se aata hai."
+  },
+  {
+   "start": 32.72,
+   "end": 37.68,
+   "text": "Aap 10 minute fakir dobara koshish kijiye aur ek hi baar ghazan dhbhaiye."
+  },
+  {
+   "start": 38.38,
+   "end": 41.65,
+   "text": "Achha hai. Aur agar phir bhi nahi aaya toh kya cocoon?"
+  },
+  {
+   "start": 42.51,
+   "end": 53.84,
+   "text": "toh aap kisi dusre browser mein portal khol kar try kijiye. Agar phir bhi samse rahe, toh helpline par dobara call kijiye. Hum aapki shikhaayat aage bhej dhendhpur niram."
+  },
+  {
+   "start": 54.8,
+   "end": 58.39,
+   "text": "Theek hai sir, main 10 minute baad try karta hoon. Dhanyawad."
+  },
+  {
+   "start": 59.08,
+   "end": 61.88,
+   "text": "Dhanyawad. Aapka din shab ho."
+  }
+ ],
+ "transcript": "CANDIDATE: Namaskar. Uttar Pradesh Shiksha Seva Chayan Ayog helpline mein aapka swagat hai.\nAGENT: Main aapki kya sahi error kar sakta hoon?\nCANDIDATE: Namaste sir, Poonv Riram. Main one time registration registration kar raha hoon, lekin mere mobile par OTP nahi aa raha hai.\nAGENT: Theek hai. Kya aapne jo mobile number daala hai, woh sahi hai aur abhi aapke paas shalu hai.\nCANDIDATE: Haan sir, number sahi hai. Maine teen baar ghazan bhi kiya, fir bhi OTP nahi aaya.\nAGENT: Kai baar network ki wajah se OTP der se aata hai. Aap 10 minute fakir dobara koshish kijiye aur ek hi baar ghazan dhbhaiye.\nCANDIDATE: Achha hai. Aur agar phir bhi nahi aaya toh kya cocoon?\nAGENT: toh aap kisi dusre browser mein portal khol kar try kijiye. Agar phir bhi samse rahe, toh helpline par dobara call kijiye. Hum aapki shikhaayat aage bhej dhendhpur niram.\nCANDIDATE: Theek hai sir, main 10 minute baad try karta hoon. Dhanyawad.\nAGENT: Dhanyawad. Aapka din shab ho.",
+ "portal_fields": {
+  "file": "sample_call",
+  "Resolution Source": "AI",
+  "Audio Rating": "Good",
+  "Call Category": "Registration & Portal",
+  "Sub-Category": "Mobile OTP Not Received",
+  "Tags": "",
+  "AI Insight": "Mobile OTP not received despite correct number and retries",
+  "Summary": "Candidate reported OTP not received on mobile during registration. Agent acknowledged and advised retry after 10 minutes, switch browser, and re-call if needed. However, did not mention 'Change Mobile' option, check internet, or escalate to technical team as per approved answer. Also did not advise against using a different number.",
+  "Call Resolved": "Yes",
+  "Agent Score": 8,
+  "Language": "Hindi",
+  "Bug Category": "",
+  "Bug Description": "",
+  "category_id": "registration_and_portal",
+  "sub_category_id": "mobile_otp_not_received",
+  "confidence": 0.779,
+  "needs_review": false,
+  "alternatives": [
+   "Portal Not Loading / Technical Error",
+   "OTP Login Not Working"
+  ],
+  "score_items": {
+   "greeting": 2,
+   "understanding": 2,
+   "correctness": 1,
+   "next_steps": 1,
+   "closing": 2
+  },
+  "agent_score_raw": 8,
+  "call_resolved_raw": "Partial"
+ }
+}

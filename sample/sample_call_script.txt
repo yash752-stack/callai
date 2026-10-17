@@ -1,0 +1,11 @@
+Synthetic call (TTS, no real caller). Ground truth script; expected: Registration & Portal / Mobile OTP Not Received
+
+[   0.0s] AGENT: Namaskar, UPESSC helpline mein aapka swagat hai. Main aapki kya sahayata kar sakta hoon?
+[   8.7s] CANDIDATE: Namaste sir. Main OTR registration kar raha hoon, lekin mere mobile par OTP nahi aa raha hai.
+[  16.5s] AGENT: Theek hai. Kya aapne jo mobile number daala hai, woh sahi hai aur abhi aapke paas chalu hai?
+[  23.4s] CANDIDATE: Haan sir, number sahi hai. Maine teen baar resend bhi kiya, phir bhi OTP nahi aaya.
+[  29.1s] AGENT: Kai baar network ki wajah se OTP der se aata hai. Aap das minute ruk kar dobara koshish kijiye, aur ek hi baar resend dabaiye.
+[  38.5s] CANDIDATE: Achha. Aur agar phir bhi nahi aaya to kya karoon?
+[  42.6s] AGENT: To aap kisi doosre browser mein portal kholkar try kijiye. Agar phir bhi samasya rahe, to helpline par dobara call kijiye, hum aapki shikayat aage bhej denge.
+[  55.0s] CANDIDATE: Theek hai sir, main das minute baad try karta hoon. Dhanyavaad.
+[  59.2s] AGENT: Dhanyavaad. Aapka din shubh ho.

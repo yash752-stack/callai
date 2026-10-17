@@ -1,0 +1,25 @@
+================================================================
+CALL AI (OTR) - CHEAPEST GPU RUN   (paste into PowerShell on the RDP box, one block at a time)
+================================================================
+Remaining calls: transcription only (fine-tuned Whisper, faster) + categories on the GPU
+(similar-calls vote with Gemini-labelled examples, no LLM). Results go to Google Drive
+(CallAI_results) every 2 min; at the end a message goes to ntfy channel otr-44e84773aef941d6f9f6.
+
+
+STEP 1 - THE FAST DISK AS D:  (only does something if disk 1 is still blank; skip if D: exists)
+
+$d = Get-Disk -Number 1; if ($d.PartitionStyle -eq 'RAW' -and $d.FriendlyName -like '*EC2 NVMe*') { Initialize-Disk -Number 1 -PartitionStyle GPT -PassThru | New-Partition -UseMaximumSize -DriveLetter D | Format-Volume -FileSystem NTFS -NewFileSystemLabel otr -Confirm:$false } else { 'disk 1 not blank: skipping (D: already there?)' }
+
+
+STEP 2 - UNPACK THE SMALL BUNDLE  (paste otr_fast.zip onto the box Desktop first, File Explorer + Ctrl+V)
+
+Expand-Archive $HOME\Desktop\otr_fast.zip D:\ -Force
+
+
+STEP 3 - RUN EVERYTHING  (setup ~10 min on a fresh box, then about 1.5-2.5 h)
+
+powershell -ExecutionPolicy Bypass -File D:\otr\run_fast.ps1
+
+# Progress line every minute. If it stops, run the same command again: it carries on.
+# Results: Google Drive CallAI_results\otr_results.csv + .xlsx (also D:\otr\out).
+# Stop the box only after the ntfy message says "Safe to stop".

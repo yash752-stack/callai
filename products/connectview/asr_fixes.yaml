@@ -1,0 +1,42 @@
+# ASR spellings actually seen in ConnectView transcripts (Qwen3-ASR, Hindi) -> what was said.
+# Deterministic string replacement before classification; the raw transcript is kept.
+# Add a line whenever the validation sheet shows a recurring mis-hearing. Never add guesses.
+fixes:
+  - heard: ["सीसीटीवी परसेंट", "सिक्सटी परसेंट", "सीसीटीवी परसना", "सीसीटी पर्सन", "सीसीटीवी पर्सन"]
+    meant: "CCTV person"
+  - heard: ["सीसीटीवी स्पोक", "सीसीटीवी स्पॉक", "सीसीटीवी स्कोर", "सी सी टी वी स्पोक"]
+    meant: "CCTV spoc"
+  - heard: ["स्पॉक", "स्पोक"]
+    meant: "spoc"
+  - heard: ["सीसीटीवी", "सी सी टी वी", "सीटीवी"]
+    meant: "CCTV"
+  - heard: ["वाइप इस्टॉल्ड", "वाइफ", "वाइप", "वॉइप"]
+    meant: "VoIP"
+  - heard: ["प्रेजेंट काउंट", "प्रेसेंट काउंट", "प्रेजेंट काउंट"]
+    meant: "present count"
+  - heard: ["टीसी कोड", "टी सी कोड"]
+    meant: "TC code"
+  - heard: ["रेसिपी", "रेसेप्ट", "रिसीप्ट"]
+    meant: "receipt"
+  - heard: ["अस्टार्ट", "इस्टार्ट"]
+    meant: "start"
+  - heard: ["लौगिन", "लॉग इन"]
+    meant: "login"
+  - heard: ["इन्विजिलेटर", "इनविजिलेटर", "इनविजलेटर"]
+    meant: "invigilator"
+  - heard: ["बायोमैट्रिक", "बायोमेट्रिक"]
+    meant: "biometric"
+  - heard: ["एक्सटेंशन", "एक्सटेन्शन"]
+    meant: "extension"
+  - heard: ["कॉल बैक", "कॉलबैक", "कॉल वेक"]
+    meant: "call back"
+  - heard: ["सर्वर रूम"]
+    meant: "server room"
+  - heard: ["कंट्रोल रूम"]
+    meant: "control room"
+  - heard: ["ऑब्जर्वर"]
+    meant: "observer"
+  - heard: ["एडमिट कार्ड"]
+    meant: "admit card"
+  - heard: ["फ्रिस्किंग"]
+    meant: "frisking"
